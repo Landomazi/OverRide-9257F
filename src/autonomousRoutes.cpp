@@ -43,17 +43,18 @@ void AutonomousRight() {
     Toggle.setVelocity(100,vex::percent);
     Toggle.spinToPosition(-160, vex::degrees,true);
     Drive(-5,60,1000);
-    TurnToHeading(-75,100,1000);
+    TurnToHeading(-60,60,1000);
     Lift.spinToPosition(180,vex::degrees);
-    Drive(-15, 50, 500);
+    Drive(-25, 50, 500);
     wait(100,vex::msec);
-    Lift.spinToPosition(90,vex::degrees);
+    Lift.spinToPosition(40,vex::degrees,true);
     ClawPiston.set(true);
     wait(100, vex::msec);
     Drive(5,100,1000);
-    TurnToHeading(-140,100,1000);
+    TurnToHeading(-139,80,1000);
+    Lift.spinToPosition(0,vex::degrees,true);
+    Drive(-50,30,1500);
     ClawPiston.set(false);
-    Drive(-20,40,1000);
 }//end AutonomousRight
 
 void AutonomousLeft() {
