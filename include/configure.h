@@ -24,9 +24,14 @@ extern vex::pneumatics ClawPiston;
 //lift
 extern vex::motor LeftLift;
 extern vex::motor RightLift;
+extern vex::motor LiftBottom;
 extern vex::motor_group Lift;
+//Toggle
+extern vex::motor Toggle;
 //Sensors
 extern vex::inertial IMU1;
 extern vex::inertial IMU2;
 extern vex::rotation Ypod;
 extern vex::rotation LiftReader;
+extern vex::rotation Xpod;
+extern vex::color ToggleColorReader;

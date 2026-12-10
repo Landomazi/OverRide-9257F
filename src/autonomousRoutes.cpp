@@ -6,6 +6,7 @@
 #include "configure.h"
 #include "Drive.h"
 #include "Turn.h"
+#include "MoveToPoint.h"
 
 // Quals
 void AutonomousSkills() {
@@ -29,28 +30,30 @@ void AutonomousSkills() {
 }//end autonomousSkills
 
 void AWP() {
-Drive(10,10,10);
+    MoveToPoint(10,0,100,1000);
+    MoveToPoint(10,10,100,1000);
+    MoveToPoint(0,10,100,1000);
+    MoveToPoint(0,0,100,1000);
 }//end AWP
 
 void AutonomousRight() {
     Lift.resetPosition();
-    Lift.spinToPosition(380,vex::degrees);
-    Drive(-17, 30, 1000);
-    wait(200,vex::msec);
-    Lift.spinToPosition(120,vex::degrees);
+    Toggle.resetPosition();
+    Drive(10,30,500);
+    Toggle.setVelocity(100,vex::percent);
+    Toggle.spinToPosition(-160, vex::degrees,true);
+    Drive(-5,60,1000);
+    TurnToHeading(-75,100,1000);
+    Lift.spinToPosition(180,vex::degrees);
+    Drive(-15, 50, 500);
+    wait(100,vex::msec);
+    Lift.spinToPosition(90,vex::degrees);
     ClawPiston.set(true);
-    TurnToHeading(-50,100,500);
-    Drive(20,100,1000);
-    TurnToHeading(40,100,500);
-    Drive(50,80,700);
-    wait(200,vex::msec);
-    Drive(-20,70,700);
-    TurnToHeading(40,100,1000);
-    wait(200,vex::msec);
-    Drive(50, 100, 700);
-    Drive(-25,70,700);
-    TurnToHeading(-90,100,300);
-    Drive(-30,40,2000);
+    wait(100, vex::msec);
+    Drive(5,100,1000);
+    TurnToHeading(-140,100,1000);
+    ClawPiston.set(false);
+    Drive(-20,40,1000);
 }//end AutonomousRight
 
 void AutonomousLeft() {

@@ -5,8 +5,7 @@
 
 #include "vex.h"
 
-void MoveToPoint(double targetX, double targetY, double maxSpeed, int timeout)
-{
+void MoveToPoint(double targetX, double targetY, double maxSpeed, int timeout) {
     // KP and KD
     double kP_linear = 0.00;
     double kD_linear = 0.00;
@@ -23,11 +22,13 @@ void MoveToPoint(double targetX, double targetY, double maxSpeed, int timeout)
     double error_angular = 0;
     double last_error_angular = 0;
 
+    vex::timer debugTimer;
+    debugTimer.reset();
+
     vex::timer t;
     t.reset();
 
-    while (t.time(vex::msec) < timeout)
-    {
+    while (t.time(vex::msec) < timeout) {
 
         UpdateOdom();
 
@@ -38,20 +39,16 @@ void MoveToPoint(double targetX, double targetY, double maxSpeed, int timeout)
 
         double adjustedMaxSpeed = maxSpeed;
 
-        if (distance < 8.0)
-        {
+        if (distance < 8.0) {
             adjustedMaxSpeed = maxSpeed * 0.30;
         }
 
-        // FIXED atan2 order
         double targetTheta = atan2(deltaX, deltaY) * 180.0 / M_PI;
 
         double headingError = angleWrap(targetTheta - globalHeading);
 
-        if (distance < 0.1)
-            break;
+        if (distance < 0.1) break;
 
-        // UPDATE ERRORS FIRST
         error_linear = distance;
         error_angular = headingError;
 
@@ -61,40 +58,26 @@ void MoveToPoint(double targetX, double targetY, double maxSpeed, int timeout)
         last_error_linear = error_linear;
         last_error_angular = error_angular;
 
-        double forwardPower =
-            (kP_linear * error_linear) +
-            (kD_linear * derivative_linear);
+        double forwardPower = (kP_linear * error_linear) + (kD_linear * derivative_linear);
 
-        double turnPower =
-            (kP_angular * error_angular) +
-            (kD_angular * derivative_angular);
+        double turnPower = (kP_angular * error_angular) + (kD_angular * derivative_angular);
 
-        // convert angular error to radians for cosine
         double errorAngularRad = error_angular * M_PI / 180.0;
 
         double headingScale = clamp(cos(errorAngularRad), 0.12, 1.0);
         forwardPower *= headingScale;
 
-        if (fabs(error_angular) > 30.0)
-        {
+        if (fabs(error_angular) > 30.0) {
             double maxForwardWhileTurning = maxSpeed * 0.45;
-            forwardPower = clamp(forwardPower,
-                                 -maxForwardWhileTurning,
-                                 maxForwardWhileTurning);
+            forwardPower = clamp(forwardPower, -maxForwardWhileTurning, maxForwardWhileTurning);
         }
 
-        if (fabs(forwardPower) < minDrivePower && fabs(error_linear) > 1.0)
-        {
-            forwardPower = (forwardPower >= 0.0)
-                               ? minDrivePower
-                               : -minDrivePower;
+        if (fabs(forwardPower) < minDrivePower && fabs(error_linear) > 1.0) {
+            forwardPower = (forwardPower >= 0.0) ? minDrivePower : -minDrivePower;
         }
 
-        if (fabs(turnPower) < minTurnPower && fabs(error_angular) > 2.0)
-        {
-            turnPower = (turnPower >= 0.0)
-                            ? minTurnPower
-                            : -minTurnPower;
+        if (fabs(turnPower) < minTurnPower && fabs(error_angular) > 2.0) {
+            turnPower = (turnPower >= 0.0) ? minTurnPower : -minTurnPower;
         }
 
         forwardPower = clamp(forwardPower, -adjustedMaxSpeed, adjustedMaxSpeed);
@@ -103,11 +86,17 @@ void MoveToPoint(double targetX, double targetY, double maxSpeed, int timeout)
         double leftPower = forwardPower + turnPower;
         double rightPower = forwardPower - turnPower;
 
-        double ratio =
-            max(fabs(leftPower), fabs(rightPower)) / adjustedMaxSpeed;
+        if (debugTimer.time(vex::msec) >= 100) {
+            printf( "MOVE | " "Time: %d | " "X: %.2f | " "Y: %.2f | " "H: %.2f | " "Dist: %.2f | "
+                "HError: %.2f | " "Linear: %.2f | " "Turn: %.2f | " "Left: %.2f | " "Right: %.2f\n",
+                (int)t.time(vex::msec), globalX, globalY, globalHeading, distance, headingError,
+                forwardPower, turnPower, leftPower, rightPower);
+            debugTimer.reset();
+        }
 
-        if (ratio > 1.0)
-        {
+        double ratio = max(fabs(leftPower), fabs(rightPower)) / adjustedMaxSpeed;
+
+        if (ratio > 1.0) {
             leftPower /= ratio;
             rightPower /= ratio;
         }

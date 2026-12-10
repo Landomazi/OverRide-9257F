@@ -14,21 +14,20 @@ void PreAuton(void) {
   IMU1.calibrate();
   IMU2.resetHeading();
   IMU2.calibrate();
-  Intake.resetPosition();
-  Intake.setVelocity(100, vex::percent);
   Lift.setVelocity(100, vex::percent);
   Ypod.resetPosition();
+  Xpod.resetPosition();
   LiftReader.resetPosition();
   Lift.resetPosition();
   LeftMotors.resetPosition();
   RightMotors.resetPosition();
   LeftMotors.setVelocity(100, vex::percent);
   RightMotors.setVelocity(100, vex::percent);
-  AutonSelector();
+  //AutonSelector();
 }// end PreAuton
 
 void Autonomous(void) {
-  if (SelectedAutonMode == Skills) {
+  /*if (SelectedAutonMode == Skills) {
     AutonomousSkills();
   }//end if loop
   else if (SelectedMatchType == Match) {
@@ -49,12 +48,14 @@ void Autonomous(void) {
     else if (SelectedElimsSide == ERight) {
       ElimsRight();
     }//end else if
-  }//end else if
-}//end autonomous
-
+  }//end else if*/
+  AutonomousRight();
+}
 void UserControl(void) {
+
   bool ClawEngaged = false;
   bool ClawPosition = false;
+
   while (1) {
     vex::wait(20, vex::msec);
     double L3 = Controller.Axis3.position(); // left stick vertical
@@ -80,18 +81,22 @@ void UserControl(void) {
     LeftMotors.spin(vex::forward, L3, vex::percent);
     RightMotors.spin(vex::forward, R3, vex::percent);
 
-    //intake
-    if (R1) Intake.spin(vex::forward,100,vex::percent);
-    else if (R2) Intake.spin(vex::reverse,100,vex::percent);
-    else Intake.stop();
-
-
     // descore  mechanism
     if (Y && !ClawEngaged) {
       ClawPosition = !ClawPosition;
       ClawPiston.set(ClawPosition);
     }//end if statement
     ClawEngaged = Y;
+
+    if (R1){
+      Toggle.spin(vex::forward, 50, vex::percent);
+    } else if (R2){
+      Toggle.spin(vex::reverse, 50, vex::percent);
+    } else if (Right){
+      Toggle.spin(vex::forward, 100, vex::percent);
+    }else{
+      Toggle.stop();
+    }
 
     // screen Debug
     BigBrain.Screen.clearScreen();
@@ -103,7 +108,8 @@ void UserControl(void) {
     BigBrain.Screen.print("Averaged Heading:%d", (double)BotFacing());
     BigBrain.Screen.newLine();
     BigBrain.Screen.print("Lift Degrees:%d", (double)LiftReader.position(vex::degrees));
-    // PrintOdom();
+    UpdateOdom();
+    PrintOdom();
   }//end while loop
 }//end usercontrol
 

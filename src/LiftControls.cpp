@@ -21,8 +21,7 @@ double LiftPreviousError = 0;
 bool LiftHolding = false;
 
 // Lift PID
-void LiftPID(double target)
-{
+void LiftPID(double target) {
     double currentPosition = Lift.position(vex::degrees);
 
     double error = target - currentPosition;
@@ -34,20 +33,16 @@ void LiftPID(double target)
     LiftPreviousError = error;
 
     // Stop at target
-    if (fabs(error) < 3)
-    {
+    if (fabs(error) < 3) {
         Lift.stop(vex::hold);
         return;
     }
 
     // Slow down near target
-    if (fabs(error) < SlowZone)
-    {
-        if (power > 0 && power < MinPower)
-            power = MinPower;
+    if (fabs(error) < SlowZone) {
+        if (power > 0 && power < MinPower) power = MinPower;
 
-        if (power < 0 && power > -MinPower)
-            power = -MinPower;
+        if (power < 0 && power > -MinPower) power = -MinPower;
     }
 
     // Limit power
@@ -63,27 +58,23 @@ void LiftPID(double target)
 
 // Main lift controls
 
-void LiftControls()
-{
+void LiftControls() {
     bool L1 = Controller.ButtonL1.pressing();
     bool L2 = Controller.ButtonL2.pressing();
 
     double currentPosition = Lift.position(vex::degrees);
 
     // L1 = UP
-    if (L1 && !L2 && currentPosition < MaxHeight)
-    {
+    if (L1 && !L2 && currentPosition < MaxHeight) {
         Lift.spin(vex::forward, 100, vex::percent);
     }
 
     // L2 = DOWN
-    else if (L2 && !L1 && currentPosition > MinHeight)
-    {
+    else if (L2 && !L1 && currentPosition > MinHeight) {
         Lift.spin(vex::reverse, 100, vex::percent);
     }
     // Stop when released or at a limit
-    else
-    {
+    else {
         Lift.stop(vex::hold);
     }
 }
